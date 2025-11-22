@@ -1,0 +1,108 @@
+<!doctype html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Category- ShopSphere</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+  <header class="navbar">
+    <div class="wrap container">
+      <div class="brand">ShopSphere</div>
+      <nav class="nav-links"><a href="index.html">Home</a><a href="category.html">Category</a><a
+          href="cart.html">Cart</a><a href="login.html">Login</a></nav>
+    </div>
+  </header>
+  <main class="container">
+    <h3>Categories</h3>
+    <div style="display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap">
+      <button class="btn cat-tab" data-cat="Fashion">Fashion</button>
+      <button class="btn cat-tab" data-cat="Electronics">Electronics</button>
+      <button class="btn cat-tab" data-cat="Jewellery">Jewellery</button>
+      <button class="btn cat-tab" data-cat="Sports">Sports</button>
+      <button class="btn cat-tab" data-cat="DailyLife">Daily Life</button>
+      <button class="btn cat-tab" data-cat="Medicine">Medicine</button>
+    </div>
+    <div id="cat-grid" class="grid"></div>
+  </main>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/cart.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const initialCat = params.get('cat') || 'Fashion';
+
+    document.querySelectorAll('.cat-tab').forEach(b => {
+      if (b.dataset.cat === initialCat) b.style.outline = '2px solid var(--primary)';
+      b.addEventListener('click', () => { loadCategory(b.dataset.cat); });
+    });
+
+    function loadCategory(cat) {
+      const grid = document.getElementById('cat-grid');
+      grid.innerHTML = '';
+
+      const data = (window.appData && window.appData.productData)
+        ? window.appData.productData.filter(i => i.category === cat)
+        : [];
+
+      data.forEach(it => {
+        let c = document.createElement('div');
+
+        // ✅ ALWAYS USE CARD VIEW (UNIFORM ALIGNMENT)
+        c.className = 'card';
+        c.innerHTML = `
+        <img src="${it.img}" alt="${it.name}" loading="lazy">
+        <div>
+          <h4>${it.name}</h4>
+          <p class="small">$${it.price} • <span class="discount">${it.discount}% off</span></p>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="btn view" data-id="${it.id}">View Product</button>
+            <button class="btn btn-outline add" data-id="${it.id}">Add to Cart</button>
+          </div>
+        </div>`;
+
+        // View Product button - requires login
+        c.querySelector('.view').addEventListener('click', () => {
+          if (!shopHelpers.requireLogin()) return;
+          window.location.href = `product.html?id=${it.id}`;
+        });
+
+        // Add to Cart button - NO login requirement
+        c.querySelector('.add').addEventListener('click', () => {
+          // REMOVED THE LOGIN CHECK - Allow adding to cart without login
+          cartApi.addToCart(it, 1);
+          alert('Added to cart!');
+
+          // Update cart count in navbar
+          const cartCountElement = document.getElementById('cart-count');
+          if (cartCountElement) {
+            const count = cartApi.getCartCount();
+            cartCountElement.textContent = count;
+          }
+
+          // Optional: Show visual feedback instead of reloading
+          const addBtn = c.querySelector('.add');
+          const originalText = addBtn.textContent;
+          addBtn.textContent = '✓ Added';
+          addBtn.style.background = '#28a745';
+
+          setTimeout(() => {
+            addBtn.textContent = originalText;
+            addBtn.style.background = '';
+          }, 1500);
+        });
+
+        grid.appendChild(c);
+      });
+    }
+
+    loadCategory(initialCat);
+  </script>
+
+</body>
+
+</html>

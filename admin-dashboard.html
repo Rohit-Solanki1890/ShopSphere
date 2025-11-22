@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admin Dashboard - ShopSphere</title>
+  <link rel="stylesheet" href="assets/css/adminstyle.css">
+</head>
+<body>
+  <div class="admin-container">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <div class="admin-brand">
+        <h1>ShopSphere</h1>
+        <p>Admin Panel</p>
+      </div>
+      <nav class="admin-nav">
+        <a href="admin-dashboard.html" class="active">
+          <i>📊</i> Dashboard
+        </a>
+        <a href="admin-users.html">
+          <i>👥</i> Users
+        </a>
+        <a href="admin-orders.html">
+          <i>📦</i> Orders
+        </a>
+        <a href="admin-retailers.html">
+          <i>🏪</i> Retailers
+        </a>
+        <a href="admin-reports.html">
+          <i>📈</i> Reports
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+      <header class="admin-header">
+        <h1>Dashboard Overview</h1>
+        <div class="admin-user">
+          <div class="admin-avatar">A</div>
+          <span>Admin User</span>
+        </div>
+      </header>
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <h3>Total Users</h3>
+          <div class="value" id="k-users">-</div>
+          <div class="trend up">↑ 12% from last month</div>
+        </div>
+        <div class="kpi-card">
+          <h3>Total Orders</h3>
+          <div class="value" id="k-orders">-</div>
+          <div class="trend up">↑ 8% from last month</div>
+        </div>
+        <div class="kpi-card">
+          <h3>Revenue</h3>
+          <div class="value" id="k-rev">-</div>
+          <div class="trend up">↑ 15% from last month</div>
+        </div>
+        <div class="kpi-card">
+          <h3>Profit / Loss</h3>
+          <div class="value" id="k-profit">-</div>
+          <div class="trend up">↑ 10% from last month</div>
+        </div>
+      </div>
+
+      <!-- Users Section -->
+      <section class="admin-section">
+        <div class="section-header">
+          <h2>Recent Users</h2>
+          <a href="admin-users.html">View All</a>
+        </div>
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="users-table">
+            <!-- Users will be populated by JavaScript -->
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Orders Section -->
+      <section class="admin-section">
+        <div class="section-header">
+          <h2>Recent Orders</h2>
+          <a href="admin-orders.html">View All</a>
+        </div>
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Amount</th>
+              <th>Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="orders-table">
+            <!-- Orders will be populated by JavaScript -->
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Retailers Section -->
+      <section class="admin-section">
+        <div class="section-header">
+          <h2>Retailers</h2>
+          <a href="admin-retailers.html">View All</a>
+        </div>
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Contact</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="retailers-table">
+            <!-- Retailers will be populated by JavaScript -->
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script>
+    // Admin Dashboard JavaScript
+    document.addEventListener('DOMContentLoaded', function() {
+      // Load data from localStorage
+      const users = JSON.parse(localStorage.getItem('users') || '[]');
+      const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+      const retailers = JSON.parse(localStorage.getItem('retailers') || '[]');
+      
+      // Update KPI cards
+      document.getElementById('k-users').textContent = users.length;
+      document.getElementById('k-orders').textContent = orders.length;
+      
+      const revenue = orders.reduce((sum, order) => sum + parseFloat(order.total || 0), 0).toFixed(2);
+      const profit = (revenue * 0.25).toFixed(2);
+      
+      document.getElementById('k-rev').textContent = '$' + revenue;
+      document.getElementById('k-profit').textContent = '$' + profit;
+      
+      // Populate users table (show only 5 recent users)
+      const usersTable = document.getElementById('users-table');
+      const recentUsers = users.slice(0, 5);
+      
+      recentUsers.forEach(user => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${user.name}</td>
+          <td>${user.email}</td>
+          <td>${user.role}</td>
+          <td><span class="status completed">Active</span></td>
+        `;
+        usersTable.appendChild(row);
+      });
+      
+      // Populate orders table (show only 5 recent orders)
+      const ordersTable = document.getElementById('orders-table');
+      const recentOrders = orders.slice(0, 5);
+      
+      recentOrders.forEach(order => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>#${order.id}</td>
+          <td>${order.userEmail}</td>
+          <td>$${order.total}</td>
+          <td>${order.date}</td>
+          <td><span class="status completed">Completed</span></td>
+        `;
+        ordersTable.appendChild(row);
+      });
+      
+      // Populate retailers table
+      const retailersTable = document.getElementById('retailers-table');
+      
+      retailers.forEach(retailer => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${retailer.id}</td>
+          <td>${retailer.name}</td>
+          <td>${retailer.contact}</td>
+          <td><span class="status completed">Active</span></td>
+        `;
+        retailersTable.appendChild(row);
+      });
+    });
+  </script>
+</body>
+</html>

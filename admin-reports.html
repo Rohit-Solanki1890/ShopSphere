@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admin Reports - ShopSphere</title>
+  <link rel="stylesheet" href="assets/css/adminstyle.css">
+</head>
+<body>
+  <div class="admin-container">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <div class="admin-brand">
+        <h1>ShopSphere</h1>
+        <p>Admin Panel</p>
+      </div>
+      <nav class="admin-nav">
+        <a href="admin-dashboard.html">
+          <i>📊</i> Dashboard
+        </a>
+        <a href="admin-users.html">
+          <i>👥</i> Users
+        </a>
+        <a href="admin-orders.html">
+          <i>📦</i> Orders
+        </a>
+        <a href="admin-retailers.html">
+          <i>🏪</i> Retailers
+        </a>
+        <a href="admin-reports.html" class="active">
+          <i>📈</i> Reports
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+      <header class="admin-header">
+        <h1>Reports & Analytics</h1>
+        <div class="admin-user">
+          <div class="admin-avatar">A</div>
+          <span>Admin User</span>
+        </div>
+      </header>
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <h3>Total Users</h3>
+          <div class="value" id="rep-users">-</div>
+          <div class="trend up">↑ 12% from last month</div>
+        </div>
+        <div class="kpi-card">
+          <h3>Total Orders</h3>
+          <div class="value" id="rep-orders">-</div>
+          <div class="trend up">↑ 8% from last month</div>
+        </div>
+        <div class="kpi-card">
+          <h3>Total Revenue</h3>
+          <div class="value" id="rep-rev">-</div>
+          <div class="trend up">↑ 15% from last month</div>
+        </div>
+        <div class="kpi-card">
+          <h3>Net Profit</h3>
+          <div class="value" id="rep-profit">-</div>
+          <div class="trend up">↑ 10% from last month</div>
+        </div>
+      </div>
+
+      <!-- Reports Section -->
+      <section class="admin-section">
+        <div class="section-header">
+          <h2>Sales Report</h2>
+          <div>
+            <select id="reportPeriod" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; margin-right: 10px;">
+              <option>Last 7 days</option>
+              <option>Last 30 days</option>
+              <option>Last 3 months</option>
+              <option>Last year</option>
+            </select>
+            <button class="btn btn-primary" id="generateReportBtn">Generate Report</button>
+          </div>
+        </div>
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; text-align: center; color: #6c757d;">
+          <p>Sales chart visualization would appear here</p>
+          <p><small>Chart integration requires additional JavaScript libraries</small></p>
+        </div>
+      </section>
+
+      <!-- Top Products Section -->
+      <section class="admin-section">
+        <div class="section-header">
+          <h2>Top Selling Products</h2>
+          <button class="btn btn-primary" id="exportProductsBtn">Export to CSV</button>
+        </div>
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Sales</th>
+              <th>Revenue</th>
+            </tr>
+          </thead>
+          <tbody id="top-products-table">
+            <!-- Top products will be populated by JavaScript -->
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const users = JSON.parse(localStorage.getItem('users') || '[]');
+      const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+      const products = JSON.parse(localStorage.getItem('productData') || '[]');
+
+      const revenue = orders.reduce((s, o) => s + parseFloat(o.total || 0), 0).toFixed(2);
+      const profit = (revenue * 0.25).toFixed(2);
+
+      document.getElementById('rep-users').textContent = users.length;
+      document.getElementById('rep-orders').textContent = orders.length;
+      document.getElementById('rep-rev').textContent = "$" + revenue;
+      document.getElementById('rep-profit').textContent = "$" + profit;
+
+      // Generate top products report
+      const topProductsTable = document.getElementById('top-products-table');
+      
+      // Mock top products data (in a real app, this would come from order analysis)
+      const topProducts = [
+        { name: 'Fashion Product 3', category: 'Fashion', sales: 142, revenue: 4260 },
+        { name: 'Electronics Product 1', category: 'Electronics', sales: 98, revenue: 7840 },
+        { name: 'Jewellery Product 2', category: 'Jewellery', sales: 76, revenue: 5320 },
+        { name: 'Sports Product 4', category: 'Sports', sales: 65, revenue: 3575 }
+      ];
+
+      topProducts.forEach(product => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${product.name}</td>
+          <td>${product.category}</td>
+          <td>${product.sales}</td>
+          <td>$${product.revenue}</td>
+        `;
+        topProductsTable.appendChild(row);
+      });
+
+      // Export functionality
+      document.getElementById('exportProductsBtn').addEventListener('click', function() {
+        alert('Export functionality would download a CSV file with product data');
+      });
+
+      // Generate report functionality
+      document.getElementById('generateReportBtn').addEventListener('click', function() {
+        const period = document.getElementById('reportPeriod').value;
+        alert(`Generating report for ${period}. This would refresh the data visualization.`);
+      });
+    });
+  </script>
+</body>
+</html>

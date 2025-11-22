@@ -1,0 +1,93 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ShopSphere - Home</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="wrap container">
+      <div class="brand"><a href="#" style="color: inherit;    text-decoration: none;">ShopSphere</a></div>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="category.html">Category</a>
+        <a href="cart.html">Cart <span id="cart-count" class="badge">0</span></a>
+        <a href="login.html" id="nav-login">Login</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero advanced-hero">
+
+  <div class="hero-inner">
+
+    <!-- Decorative Accent Glow -->
+    <div class="hero-glow"></div>
+
+    <h1 class="hero-title-adv">
+      <span class="brand-gradient">ShopSphere</span><br>
+      Elevate The Way You Shop
+    </h1>
+
+    <p class="hero-sub">
+      A futuristic marketplace crafted for the next generation.  
+      Trusted products, beautiful design, and lightning-fast experience —  
+      all in one intelligent shopping ecosystem.
+    </p>
+
+    <a style="text-decoration: none;" href="category.html" class="hero-btn-primary">
+      Start Exploring
+    </a>
+
+  </div>
+
+</section>
+
+    <h3 style="margin-top:30px">Featured Products</h3>
+    <div style="margin-top:18px">
+      <div class="categories" id="home-cats">
+        <div class="cat" data-cat="Fashion">Fashion</div>
+        <div class="cat" data-cat="Electronics">Electronics</div>
+        <div class="cat" data-cat="Jewellery">Jewellery</div>
+        <div class="cat" data-cat="Sports">Sports</div>
+        <div class="cat" data-cat="DailyLife">Daily Life</div>
+        <div class="cat" data-cat="Medicine">Medicine</div>
+      </div>
+    </div>
+
+    <div id="featured" class="grid"></div>
+  </main>
+
+  <div id="global-modal" class="modal"><div class="dialog"><h3>Placeholder</h3></div></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script>
+    // render featured items
+    const container = document.getElementById('featured');
+    const items = (window.appData && window.appData.productData) ? window.appData.productData.slice(0,12) : [];
+    function renderCard(it){
+      const div = document.createElement('div'); div.className='card';
+      div.innerHTML = `<img src="${it.img}" alt="${it.name}"><div><h4>${it.name}</h4><div class="meta"><div><div class="price">$${it.price}</div><div class="discount">${it.discount}% off</div></div><div><button class="btn" data-id="${it.id}">View Product</button></div></div></div>`;
+      return div;
+    }
+    items.forEach(i=>{
+      const c = renderCard(i);
+      c.querySelector('button').addEventListener('click', ()=>{
+        if(!shopHelpers.requireLogin()) return;
+        // go to product page
+        window.location.href = `product.html?id=${i.id}`;
+      });
+      container.appendChild(c);
+    });
+
+    // category click behavior -> require login then redirect
+    document.querySelectorAll('.cat').forEach(el=> el.addEventListener('click', ()=>{
+      if(!shopHelpers.requireLogin()) return; window.location.href=`category.html?cat=${el.dataset.cat}`;
+    }));
+  </script>
+</body>
+</html>

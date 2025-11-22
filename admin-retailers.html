@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admin Retailers - ShopSphere</title>
+  <link rel="stylesheet" href="assets/css/adminstyle.css">
+</head>
+<body>
+  <div class="admin-container">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <div class="admin-brand">
+        <h1>ShopSphere</h1>
+        <p>Admin Panel</p>
+      </div>
+      <nav class="admin-nav">
+        <a href="admin-dashboard.html">
+          <i>📊</i> Dashboard
+        </a>
+        <a href="admin-users.html">
+          <i>👥</i> Users
+        </a>
+        <a href="admin-orders.html">
+          <i>📦</i> Orders
+        </a>
+        <a href="admin-retailers.html" class="active">
+          <i>🏪</i> Retailers
+        </a>
+        <a href="admin-reports.html">
+          <i>📈</i> Reports
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+      <header class="admin-header">
+        <h1>Retailer Management</h1>
+        <div class="admin-user">
+          <div class="admin-avatar">A</div>
+          <span>Admin User</span>
+        </div>
+      </header>
+
+      <!-- Retailers Section -->
+      <section class="admin-section">
+        <div class="section-header">
+          <h2>All Retailers</h2>
+          <button class="btn btn-primary" id="addRetailerBtn">Add New Retailer</button>
+        </div>
+
+        <!-- Search Box -->
+        <div class="search-box">
+          <input type="text" id="searchRetailers" class="form-control" placeholder="Search retailers...">
+          <button class="btn btn-secondary">Search</button>
+        </div>
+
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Contact</th>
+              <th>Products</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="retailers-table">
+            <!-- Retailers will be populated by JavaScript -->
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add/Edit Retailer Modal -->
+  <div class="modal" id="retailerModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="retailerModalTitle">Add New Retailer</h3>
+        <button class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="retailerForm">
+          <input type="hidden" id="retailerId">
+          <div class="form-group">
+            <label for="retailerName">Retailer Name</label>
+            <input type="text" id="retailerName" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="retailerContact">Contact Email</label>
+            <input type="email" id="retailerContact" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="retailerAddress">Address</label>
+            <textarea id="retailerAddress" class="form-control" rows="3"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="retailerPhone">Phone Number</label>
+            <input type="tel" id="retailerPhone" class="form-control">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancelRetailerBtn">Cancel</button>
+        <button class="btn btn-primary" id="saveRetailerBtn">Save Retailer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script>
+    // Retailers CRUD Operations
+    document.addEventListener('DOMContentLoaded', function() {
+      const retailersTable = document.getElementById('retailers-table');
+      const retailerModal = document.getElementById('retailerModal');
+      const retailerForm = document.getElementById('retailerForm');
+      const retailerModalTitle = document.getElementById('retailerModalTitle');
+      const addRetailerBtn = document.getElementById('addRetailerBtn');
+      const cancelRetailerBtn = document.getElementById('cancelRetailerBtn');
+      const saveRetailerBtn = document.getElementById('saveRetailerBtn');
+      const modalClose = document.querySelector('#retailerModal .modal-close');
+
+      let currentEditingId = null;
+
+      // Generate unique retailer ID
+      function generateRetailerId() {
+        const retailers = JSON.parse(localStorage.getItem('retailers') || '[]');
+        return retailers.length > 0 ? Math.max(...retailers.map(r => r.id)) + 1 : 1;
+      }
+
+      // Load retailers from localStorage
+      function loadRetailers() {
+        const retailers = JSON.parse(localStorage.getItem('retailers') || '[]');
+        retailersTable.innerHTML = '';
+        
+        retailers.forEach(retailer => {
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td>${retailer.id}</td>
+            <td>${retailer.name}</td>
+            <td>${retailer.contact}</td>
+            <td>${retailer.products || Math.floor(Math.random() * 50) + 10} products</td>
+            <td><span class="status completed">Active</span></td>
+            <td>
+              <div class="action-buttons">
+                <button class="btn btn-warning btn-sm edit-retailer" data-id="${retailer.id}">Edit</button>
+                <button class="btn btn-danger btn-sm delete-retailer" data-id="${retailer.id}">Delete</button>
+              </div>
+            </td>
+          `;
+          retailersTable.appendChild(row);
+        });
+
+        // Add event listeners to edit buttons
+        document.querySelectorAll('.edit-retailer').forEach(button => {
+          button.addEventListener('click', function() {
+            const retailerId = parseInt(this.getAttribute('data-id'));
+            editRetailer(retailerId);
+          });
+        });
+
+        // Add event listeners to delete buttons
+        document.querySelectorAll('.delete-retailer').forEach(button => {
+          button.addEventListener('click', function() {
+            const retailerId = parseInt(this.getAttribute('data-id'));
+            deleteRetailer(retailerId);
+          });
+        });
+      }
+
+      // Add new retailer
+      function addRetailer() {
+        currentEditingId = null;
+        retailerModalTitle.textContent = 'Add New Retailer';
+        retailerForm.reset();
+        retailerModal.style.display = 'flex';
+      }
+
+      // Edit retailer
+      function editRetailer(retailerId) {
+        const retailers = JSON.parse(localStorage.getItem('retailers') || '[]');
+        const retailer = retailers.find(r => r.id === retailerId);
+        
+        if (retailer) {
+          currentEditingId = retailerId;
+          retailerModalTitle.textContent = 'Edit Retailer';
+          document.getElementById('retailerId').value = retailerId;
+          document.getElementById('retailerName').value = retailer.name;
+          document.getElementById('retailerContact').value = retailer.contact;
+          document.getElementById('retailerAddress').value = retailer.address || '';
+          document.getElementById('retailerPhone').value = retailer.phone || '';
+          retailerModal.style.display = 'flex';
+        }
+      }
+
+      // Delete retailer
+      function deleteRetailer(retailerId) {
+        if (confirm('Are you sure you want to delete this retailer?')) {
+          const retailers = JSON.parse(localStorage.getItem('retailers') || '[]');
+          const updatedRetailers = retailers.filter(r => r.id !== retailerId);
+          localStorage.setItem('retailers', JSON.stringify(updatedRetailers));
+          loadRetailers();
+          alert('Retailer deleted successfully!');
+        }
+      }
+
+      // Save retailer
+      function saveRetailer() {
+        const name = document.getElementById('retailerName').value;
+        const contact = document.getElementById('retailerContact').value;
+        const address = document.getElementById('retailerAddress').value;
+        const phone = document.getElementById('retailerPhone').value;
+
+        if (!name || !contact) {
+          alert('Please fill in all required fields');
+          return;
+        }
+
+        const retailers = JSON.parse(localStorage.getItem('retailers') || '[]');
+
+        if (currentEditingId) {
+          // Update existing retailer
+          const retailerIndex = retailers.findIndex(r => r.id === currentEditingId);
+          if (retailerIndex !== -1) {
+            retailers[retailerIndex] = { 
+              id: currentEditingId, 
+              name, 
+              contact, 
+              address, 
+              phone 
+            };
+          }
+        } else {
+          // Add new retailer
+          const newRetailerId = generateRetailerId();
+          retailers.push({ 
+            id: newRetailerId, 
+            name, 
+            contact, 
+            address, 
+            phone 
+          });
+        }
+
+        localStorage.setItem('retailers', JSON.stringify(retailers));
+        retailerModal.style.display = 'none';
+        loadRetailers();
+        alert(`Retailer ${currentEditingId ? 'updated' : 'added'} successfully!`);
+      }
+
+      // Event listeners
+      addRetailerBtn.addEventListener('click', addRetailer);
+      saveRetailerBtn.addEventListener('click', saveRetailer);
+      cancelRetailerBtn.addEventListener('click', () => retailerModal.style.display = 'none');
+      modalClose.addEventListener('click', () => retailerModal.style.display = 'none');
+
+      // Close modal when clicking outside
+      window.addEventListener('click', (e) => {
+        if (e.target === retailerModal) {
+          retailerModal.style.display = 'none';
+        }
+      });
+
+      // Initial load
+      loadRetailers();
+    });
+  </script>
+</body>
+</html>
